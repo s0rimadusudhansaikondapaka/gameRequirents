@@ -11,8 +11,20 @@ requires-python = ">=3.10,<3.13"
 license = { text = "MIT" }
 authors = [{ name = "s0rimadusudhansaikondapaka" }]
 keywords = ["rag", "crewai", "langchain", "flask", "waitress", "games"]
-
-[project.dependencies]
+dependencies = [
+    "flask==3.0.3",
+    "waitress==3.0.0",
+    "flasgger==0.9.7.1",
+    "flask-cors==5.0.0",
+    "crewai==0.80.0",
+    "langchain==0.3.7",
+    "langchain-community==0.3.7",
+    "langchain-openai==0.2.8",
+    "langchain-chroma==0.1.4",
+    "chromadb==0.5.23",
+    "pypdf==5.1.0",
+    "python-dotenv==1.0.1",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
