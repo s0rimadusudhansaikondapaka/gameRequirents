@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "game-requirements-rag"
+version = "1.0.0"
+description = "Flask + Waitress RAG chatbot answering game system-requirements questions using CrewAI and LangChain."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "s0rimadusudhansaikondapaka" }]
+keywords = ["rag", "crewai", "langchain", "flask", "waitress", "games"]
+
+[project.dependencies]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+game-requirements-rag = "app:main"
+
+[tool.setuptools]
+packages = ["rag", "crew"]
+py-modules = ["app"]
+
+[tool.setuptools.package-data]
+"*" = ["templates/*.html", "data/docs/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
