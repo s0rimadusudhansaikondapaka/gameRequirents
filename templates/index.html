@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Requirements RAG</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
+    input, button { font-size: 1rem; padding: .5rem; }
+    input { width: 70%; }
+    button { cursor: pointer; }
+    #answer { margin-top: 1.5rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>🎮 Game Requirements RAG</h1>
+  <form id="ask-form">
+    <input id="question" placeholder="e.g. Can my PC run Cyberpunk 2077?" required />
+    <button type="submit">Ask</button>
+  </form>
+  <div id="answer"></div>
+  <script>
+    document.getElementById('ask-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('question').value;
+      const out = document.getElementById('answer');
+      out.textContent = 'Thinking...';
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await res.json();
+        out.textContent = data.answer || data.error || 'No answer.';
+      } catch (err) {
+        out.textContent = 'Request failed: ' + err;
+      }
+    });
+  </script>
+</body>
+</html>
