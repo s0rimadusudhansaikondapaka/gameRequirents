@@ -10,3 +10,4 @@ langchain-chroma==0.1.4
 chromadb==0.5.23
 pypdf==5.1.0
 python-dotenv==1.0.1
+setuptools>=69
