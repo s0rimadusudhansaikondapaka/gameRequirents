@@ -3,9 +3,20 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, LLM, Process, Task
 
-from rag.chain import query_rag
+from rag.chain import build_llm_kwargs, query_rag
+
+
+def _local_llm() -> LLM:
+    """CrewAI LLM pointed at the local OpenAI-compatible proxy from .env."""
+    kwargs = build_llm_kwargs()
+    return LLM(
+        model=kwargs["model"],
+        api_key=kwargs["api_key"],
+        base_url=kwargs.get("base_url"),
+        temperature=kwargs.get("temperature", 0),
+    )
 
 
 def _rag_tool(question: str) -> str:
@@ -14,6 +25,8 @@ def _rag_tool(question: str) -> str:
 
 
 def answer_with_crew(question: str) -> str:
+    llm = _local_llm()
+
     analyst = Agent(
         role="Game Requirements Analyst",
         goal="Answer PC game requirement questions accurately using retrieved documents",
@@ -24,6 +37,7 @@ def answer_with_crew(question: str) -> str:
         ),
         allow_delegation=False,
         verbose=True,
+        llm=llm,
     )
 
     reviewer = Agent(
@@ -35,6 +49,7 @@ def answer_with_crew(question: str) -> str:
         ),
         allow_delegation=False,
         verbose=True,
+        llm=llm,
     )
 
     research_task = Task(
@@ -64,5 +79,6 @@ def answer_with_crew(question: str) -> str:
         tasks=[research_task, review_task],
         process=Process.sequential,
         verbose=True,
+        llm=llm,
     )
     return crew.kickoff(inputs={"question": question}).raw

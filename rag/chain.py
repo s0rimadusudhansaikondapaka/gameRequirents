@@ -1,4 +1,6 @@
 """LangChain RAG chain over the game requirements vector store."""
+import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -16,10 +18,23 @@ PROMPT_TEMPLATE = (
 )
 
 
+def build_llm_kwargs():
+    """Shared LLM settings so LangChain and CrewAI use the same local proxy."""
+    kwargs = {
+        "api_key": os.getenv("OPENAI_API_KEY", "not-needed"),
+        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "temperature": 0,
+    }
+    base_url = os.getenv("OPENAI_BASE_URL")
+    if base_url:
+        kwargs["base_url"] = base_url
+    return kwargs
+
+
 def build_rag_chain():
     vs = get_vectorstore()
     retriever = vs.as_retriever(search_kwargs={"k": 5})
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    llm = ChatOpenAI(**build_llm_kwargs())
     return RetrievalQA.from_chain_type(
         llm=llm,
         retriever=retriever,
