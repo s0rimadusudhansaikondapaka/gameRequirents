@@ -143,17 +143,27 @@ def setup_scene():
     bpy.context.scene.render.resolution_x = 1200
     bpy.context.scene.render.resolution_y = 850
     bpy.context.scene.render.resolution_percentage = 100
+
+    # Keep render helpers available, but hide their viewport overlays so they
+    # don't look like stray geometry around the model in the saved project.
     bpy.ops.object.light_add(type='AREA', location=(2.0, -5.5, 6.0))
-    bpy.context.object.name = 'Studio area light'
-    bpy.context.object.data.energy = 950
-    bpy.context.object.data.shape = 'DISK'
-    bpy.context.object.data.size = 5
+    light = bpy.context.object
+    light.name = 'Studio area light'
+    light.data.energy = 950
+    light.data.shape = 'DISK'
+    light.data.size = 5
+    light.hide_viewport = True
+    light.hide_set(True)
+
     bpy.ops.object.camera_add(location=(4.4, -9.3, 5.5))
     cam = bpy.context.object
     cam.name = 'Concept assembly camera'
     from mathutils import Vector
     cam.rotation_euler = (Vector((0.10, 0, 1.2)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.camera = cam
+    cam.hide_viewport = True
+    cam.hide_set(True)
+
     world = bpy.context.scene.world
     if world:
         world.color = (0.13, 0.13, 0.13)
