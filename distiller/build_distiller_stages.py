@@ -35,10 +35,11 @@ def material(name, color, metallic=0.0, rough=0.35):
 
 
 STEEL = material('Stainless steel', (0.63, 0.69, 0.72), 0.78, 0.25)
+COOKER_ALUMINUM = material('Cooker silver aluminum appearance', (0.72, 0.75, 0.77), 0.72, 0.24)
 COPPER = material('Copper', (0.72, 0.34, 0.16), 0.78, 0.24)
 GLASS = material('Glass', (0.38, 0.70, 0.82), 0.08, 0.12)
 SILICONE = material('Silicone hose', (0.10, 0.22, 0.55), 0.0, 0.43)
-GASKET = material('Food-contact gasket concept', (0.16, 0.17, 0.18), 0.0, 0.55)
+GASKET = material('Gasket visual concept', (0.16, 0.17, 0.18), 0.0, 0.55)
 BASE = material('Coated steel stand', (0.16, 0.20, 0.23), 0.62, 0.31)
 DARK = material('Dark details', (0.05, 0.07, 0.08), 0.25, 0.4)
 
@@ -105,20 +106,25 @@ def label(body, name, loc, size=0.13):
     return obj
 
 
-def vessel(name, x, zbase, radius, height):
-    # Generic stockpot visual, deliberately not dimensioned from vendor drawings.
-    cylinder(name + ' body', (x, 0, zbase + height * 0.48), radius, height * 0.88, STEEL, bevel=0.035)
-    cylinder(name + ' base band', (x, 0, zbase + 0.045), radius * 1.015, 0.09, STEEL, bevel=0.014)
-    cylinder(name + ' lid', (x, 0, zbase + height * 0.94), radius * 1.035, 0.10, STEEL, bevel=0.022)
-    # Handles and lid clamps are visual details, not pressure locks.
-    for side in (-1, 1):
-        cube(name + (' left handle' if side < 0 else ' right handle'),
-             (x + side * (radius + 0.16), 0, zbase + height * 0.65), (0.30, 0.14, 0.10), BASE, 0.025)
-    cylinder(name + ' open port collar', (x + radius * 0.40, 0, zbase + height), 0.085, 0.09, GASKET)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.055, minor_radius=0.012,
-        location=(x + radius * 0.40, 0, zbase + height + 0.05))
-    assign(bpy.context.object, COPPER, name + ' open port rim')
-    return zbase + height + 0.05, x + radius * 0.40
+def cooker_boiler(name, x, zbase, radius, height):
+    """Rounded cooker-like appearance only; no functional pressure hardware."""
+    # Layered ellipsoids provide a rounded domestic cooker silhouette.
+    sphere(name + ' rounded body', (x, 0, zbase + height * 0.45),
+           (radius, radius * 0.92, height * 0.43), COOKER_ALUMINUM)
+    # A shallow shoulder and clearly separate lid suggest a fitted cooker lid.
+    cylinder(name + ' upper shoulder', (x, 0, zbase + height * 0.78), radius * 0.96, 0.16, COOKER_ALUMINUM, bevel=0.055)
+    cylinder(name + ' fitted lid visual', (x, 0, zbase + height * 0.86), radius * 1.04, 0.11, COOKER_ALUMINUM, bevel=0.035)
+    # Dark handle forms are visual resemblance only, not a locking mechanism.
+    cube(name + ' long dark handle', (x - radius - 0.31, 0, zbase + height * 0.76), (0.76, 0.20, 0.13), DARK, 0.055)
+    cube(name + ' short dark side handle', (x + radius + 0.17, 0, zbase + height * 0.61), (0.34, 0.18, 0.12), DARK, 0.05)
+    # Small top fitting is deliberately a solid decorative shape, not a valve or vent.
+    cylinder(name + ' decorative top stem', (x, 0, zbase + height * 0.96), 0.055, 0.14, DARK, bevel=0.018)
+    sphere(name + ' decorative top cap', (x, 0, zbase + height * 1.02), (0.09, 0.09, 0.045), DARK)
+    # Decorative seam line emphasizes lid boundary; it does not seal or lock.
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius * 0.98, minor_radius=0.018,
+        location=(x, 0, zbase + height * 0.81))
+    assign(bpy.context.object, STEEL, name + ' decorative lid seam')
+    return zbase + height * 1.02, x
 
 
 def setup_scene():
@@ -146,8 +152,8 @@ def setup_scene():
 
 def save_stage(filename, stage):
     bpy.context.scene['Stage'] = stage
-    bpy.context.scene['Design reference'] = 'Inspired by VEVOR 5GAL/20L product listing; not an exact replica.'
-    bpy.context.scene['Safety note'] = 'Concept visualization only; never seal, pressurize, or use to produce alcohol.'
+    bpy.context.scene['Design reference'] = 'VEVOR-inspired schematic with cooker-inspired visual; not an exact replica.'
+    bpy.context.scene['Safety note'] = 'Visual concept only; not a functional cooker or pressure-rated design. Never seal, pressurize, heat, or operate.'
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, filename), check_existing=False)
     print('SAVED', filename, 'objects=', len(bpy.context.scene.objects),
           'materials=', ', '.join(sorted(m.name for m in bpy.data.materials)))
@@ -165,37 +171,31 @@ def main():
     label('CONCEPT STAND', 'Stand label', (-2.65, -0.94, 0.22), 0.12)
     save_stage('step01_base.blend', '01 / stand and equipment footprint')
 
-    boiler_top, boiler_port = vessel('20 L class boiler concept', -1.80, 0.46, 0.62, 1.42)
-    # Simple analog thermometer on boiler lid, stem plus dial face.
-    cylinder('Thermometer mounting boss', (-1.48, -0.02, boiler_top + 0.02), 0.075, 0.10, GASKET)
+    # Stage 02 replaces the generic stockpot with a rounded cooker-inspired visual.
+    boiler_top, boiler_port = cooker_boiler('Cooker-inspired boiler concept', -1.80, 0.46, 0.62, 1.42)
+    # Analog thermometer remains a purely illustrative visual detail.
+    cylinder('Thermometer mounting boss visual', (-1.48, -0.02, boiler_top + 0.02), 0.075, 0.10, GASKET)
     cylinder('Built-in thermometer dial bezel', (-1.48, -0.02, boiler_top + 0.24), 0.14, 0.06, STEEL)
     sphere('Thermometer glass face', (-1.48, -0.055, boiler_top + 0.24), (0.112, 0.025, 0.112), GLASS)
-    tube('Thermometer sensing stem', [(-1.48, -0.02, boiler_top + 0.02), (-1.48, -0.02, boiler_top + 0.14)], 0.018, STEEL)
     tube('Thermometer pointer', [(-1.48, -0.083, boiler_top + 0.24), (-1.42, -0.09, boiler_top + 0.28)], 0.009, COPPER)
-    label('BOILER + THERMOMETER', 'Boiler label', (-2.43, -0.72, 1.97), 0.12)
-    save_stage('step02_boiler.blend', '02 / boiler vessel and built-in thermometer')
+    label('COOKER-INSPIRED BOILER — VISUAL ONLY', 'Boiler label', (-2.65, -0.78, 2.10), 0.095)
+    save_stage('step02_boiler.blend', '02 / rounded cooker-inspired boiler and visual thermometer')
 
-    th_top, th_port = vessel('Thumper keg concept', -0.12, 0.46, 0.43, 1.05)
-    # Visible second opening for outlet path.
-    out_x = -0.12 - 0.16
-    cylinder('Thumper open outlet collar', (out_x, 0, th_top - 0.10), 0.075, 0.09, GASKET)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.05, minor_radius=0.011,
-        location=(out_x, 0, th_top - 0.055))
-    assign(bpy.context.object, COPPER, 'Thumper open outlet rim')
+    # Remaining stages are cumulative; they retain the stage-two cooker silhouette.
+    th_top, th_port = cooker_boiler('Thumper keg concept', -0.12, 0.46, 0.43, 1.05)
     label('THUMPER KEG', 'Thumper label', (-0.57, -0.58, 1.73), 0.12)
-    save_stage('step03_thumper.blend', '03 / secondary thumper vessel')
+    save_stage('step03_thumper.blend', '03 / secondary vessel concept')
 
-    # Product-path visualization: copper connections are illustrative only.
-    tube('Copper tube: boiler to thumper', [(boiler_port, 0, boiler_top + 0.08), (-1.15, 0, 2.48), (-0.45, 0, 2.30), (th_port, 0, th_top + 0.06)], 0.043, COPPER)
-    tube('Copper tube: thumper to condenser', [(out_x, 0, th_top - 0.03), (0.52, 0, 2.04), (0.80, 0, 1.86)], 0.043, COPPER)
+    # Schematic copper-colored paths are visual components, not process instructions.
+    tube('Copper tube: boiler to thumper visual', [(boiler_port, 0, boiler_top + 0.08), (-1.15, 0, 2.48), (-0.45, 0, 2.30), (th_port, 0, th_top + 0.06)], 0.043, COPPER)
+    tube('Copper tube: thumper to condenser visual', [(-0.30, 0, th_top - 0.03), (0.52, 0, 2.04), (0.80, 0, 1.86)], 0.043, COPPER)
     label('COPPER CONNECTIONS — SCHEMATIC', 'Copper route label', (-1.15, -0.36, 2.58), 0.10)
-    save_stage('step04_copper_tubing.blend', '04 / connecting copper tube')
+    save_stage('step04_copper_tubing.blend', '04 / schematic copper-colored tubing')
 
-    # Cooling barrel / tank with stylized copper worm coil in separate bath.
+    # Cooling barrel / tank with stylized coil visual.
     tank_x = 1.30
     cylinder('Cooling barrel tank', (tank_x, 0, 1.05), 0.53, 1.42, STEEL, bevel=0.035)
     cylinder('Cooling barrel rim', (tank_x, 0, 1.77), 0.55, 0.07, STEEL, bevel=0.018)
-    # Separate water represented by a translucent inner column; product coil is copper.
     water = material('Cooling water visual', (0.20, 0.48, 0.75), 0.0, 0.18)
     water.diffuse_color = (0.20, 0.48, 0.75, 0.38)
     cylinder('Cooling water visual only', (tank_x, 0, 1.06), 0.47, 1.25, water)
@@ -204,30 +204,30 @@ def main():
         t = i / 239.0
         a = 2 * math.pi * 5.0 * t
         coil_points.append((tank_x + 0.27 * math.cos(a), -0.06 + 0.27 * math.sin(a), 0.61 + 0.95 * t))
-    tube('Copper worm condenser coil', coil_points, 0.035, COPPER)
-    tube('Copper coil inlet riser', [(0.80, 0, 1.86), (0.98, 0, 1.79), (1.03, -0.06, 1.54)], 0.04, COPPER)
-    tube('Copper coil outlet to receiver', [(1.57, -0.06, 1.56), (1.85, -0.10, 1.28), (2.16, -0.14, 1.05)], 0.04, COPPER)
-    label('COOLING BARREL + COPPER WORM', 'Condenser label', (0.76, -0.60, 1.97), 0.105)
-    save_stage('step05_condenser.blend', '05 / cooling barrel and copper worm condenser')
+    tube('Copper worm condenser coil visual', coil_points, 0.035, COPPER)
+    tube('Copper coil inlet visual', [(0.80, 0, 1.86), (0.98, 0, 1.79), (1.03, -0.06, 1.54)], 0.04, COPPER)
+    tube('Copper coil outlet visual', [(1.57, -0.06, 1.56), (1.85, -0.10, 1.28), (2.16, -0.14, 1.05)], 0.04, COPPER)
+    label('COOLING BARREL + COIL — SCHEMATIC', 'Condenser label', (0.76, -0.60, 1.97), 0.095)
+    save_stage('step05_condenser.blend', '05 / cooling barrel and coil visual')
 
-    # Pump and blue silicone utility hoses; distinct from copper product path.
-    cube('Water pump body', (2.12, 0.02, 0.55), (0.42, 0.35, 0.34), BASE, 0.055)
-    cylinder('Pump motor cap', (2.12, 0.02, 0.75), 0.13, 0.13, STEEL)
-    sphere('Pump outlet fitting', (1.94, 0.02, 0.68), (0.08, 0.08, 0.08), STEEL)
-    tube('Silicone hose: pump to tank inlet', [(1.94, 0.02, 0.68), (1.82, 0.04, 0.92), (1.78, 0.04, 1.55), (1.75, 0.04, 1.63)], 0.035, SILICONE)
-    tube('Silicone hose: tank return', [(0.85, 0.05, 1.36), (0.72, 0.05, 1.12), (0.92, 0.03, 0.58), (1.91, 0.03, 0.52)], 0.035, SILICONE)
-    label('PUMP + SILICONE COOLING HOSES', 'Pump label', (1.78, -0.48, 0.37), 0.09)
-    save_stage('step06_water_pump.blend', '06 / water pump and separate cooling hoses')
+    # Separate blue utility-loop visual; not connected to the copper-colored path.
+    cube('Water pump body visual', (2.12, 0.02, 0.55), (0.42, 0.35, 0.34), BASE, 0.055)
+    cylinder('Pump motor cap visual', (2.12, 0.02, 0.75), 0.13, 0.13, STEEL)
+    sphere('Pump outlet fitting visual', (1.94, 0.02, 0.68), (0.08, 0.08, 0.08), STEEL)
+    tube('Blue utility hose visual A', [(1.94, 0.02, 0.68), (1.82, 0.04, 0.92), (1.78, 0.04, 1.55), (1.75, 0.04, 1.63)], 0.035, SILICONE)
+    tube('Blue utility hose visual B', [(0.85, 0.05, 1.36), (0.72, 0.05, 1.12), (0.92, 0.03, 0.58), (1.91, 0.03, 0.52)], 0.035, SILICONE)
+    label('PUMP + UTILITY HOSES — SCHEMATIC', 'Pump label', (1.78, -0.48, 0.37), 0.085)
+    save_stage('step06_water_pump.blend', '06 / pump and separate utility-hose visual')
 
-    # Open receiver on stand adjacent to condenser outlet.
-    cylinder('Glass collection vessel', (2.65, 0, 0.66), 0.25, 0.78, GLASS, bevel=0.02)
+    # Open receiver and warning plaque are final display elements.
+    cylinder('Glass collection vessel visual', (2.65, 0, 0.66), 0.25, 0.78, GLASS, bevel=0.02)
     cylinder('Glass receiver base', (2.65, 0, 0.27), 0.27, 0.08, GLASS, bevel=0.012)
     bpy.ops.mesh.primitive_torus_add(major_radius=0.23, minor_radius=0.018, location=(2.65, 0, 1.06))
     assign(bpy.context.object, GLASS, 'Open glass receiver rim')
     cube('Receiver support platform', (2.65, 0, 0.39), (0.80, 0.72, 0.10), BASE, 0.02)
-    label('OPEN GLASS RECEIVER', 'Receiver label', (2.30, -0.40, 1.20), 0.105)
-    label('INSPIRED CONCEPT — NOT A CERTIFIED DESIGN', 'Final warning label', (-2.65, -1.10, 0.04), 0.105)
-    save_stage('step07_final_assembly.blend', '07 / full conceptual assembly')
+    label('OPEN GLASS RECEIVER — VISUAL', 'Receiver label', (2.30, -0.40, 1.20), 0.095)
+    label('CONCEPT ONLY — NOT PRESSURE RATED', 'Final warning label', (-2.65, -1.10, 0.04), 0.095)
+    save_stage('step07_final_assembly.blend', '07 / full schematic concept assembly')
 
 
 if __name__ == '__main__':
