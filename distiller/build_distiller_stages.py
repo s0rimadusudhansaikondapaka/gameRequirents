@@ -15,7 +15,16 @@ import sys
 
 def output_dir():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    return os.path.abspath(args[0]) if args else os.path.dirname(os.path.abspath(__file__))
+    if args and args[0].strip():
+        return os.path.abspath(os.path.expanduser(args[0]))
+    # Blender's Text Editor may report C:\\ as __file__. Prefer a writable
+    # user Documents folder in that case, and never silently target a drive root.
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    drive, tail = os.path.splitdrive(os.path.abspath(script_dir))
+    if tail in ('', os.sep):
+        documents = os.path.join(os.path.expanduser('~'), 'Documents', 'distiller_output')
+        return documents
+    return os.path.join(script_dir, 'distiller_output')
 
 
 OUT = output_dir()
@@ -155,7 +164,7 @@ def save_stage(filename, stage):
     bpy.context.scene['Design reference'] = 'VEVOR-inspired schematic with cooker-inspired visual; not an exact replica.'
     bpy.context.scene['Safety note'] = 'Visual concept only; not a functional cooker or pressure-rated design. Never seal, pressurize, heat, or operate.'
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, filename), check_existing=False)
-    print('SAVED', filename, 'objects=', len(bpy.context.scene.objects),
+    print('SAVED', os.path.join(OUT, filename), 'objects=', len(bpy.context.scene.objects),
           'materials=', ', '.join(sorted(m.name for m in bpy.data.materials)))
 
 
