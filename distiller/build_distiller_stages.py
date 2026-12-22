@@ -1,1 +1,1 @@
-[RESTORE]
+[Original full file contents cannot be recovered from current attachment.]
