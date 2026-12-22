@@ -1,1 +1,1 @@
-[Original full file contents cannot be recovered from current attachment.]
+[COPY THE FULL CONTENT FROM THE RECOVERED BRANCH FILE, THEN APPLY THE REQUESTED NONFUNCTIONAL VISUAL CHANGES.]
