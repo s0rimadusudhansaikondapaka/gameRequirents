@@ -1,0 +1,86 @@
+Metadata-Version: 2.4
+Name: game-requirements-rag
+Version: 1.0.0
+Summary: Flask + Waitress RAG chatbot answering game system-requirements questions using CrewAI and LangChain.
+Author: s0rimadusudhansaikondapaka
+License: MIT
+Keywords: rag,crewai,langchain,flask,waitress,games
+Requires-Python: <3.13,>=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: flask==3.0.3
+Requires-Dist: waitress==3.0.0
+Requires-Dist: flasgger==0.9.7.1
+Requires-Dist: flask-cors==5.0.0
+Requires-Dist: crewai==0.80.0
+Requires-Dist: langchain==0.3.7
+Requires-Dist: langchain-community==0.3.7
+Requires-Dist: langchain-openai==0.2.8
+Requires-Dist: langchain-chroma==0.1.4
+Requires-Dist: chromadb==0.5.23
+Requires-Dist: pypdf==5.1.0
+Requires-Dist: python-dotenv==1.0.1
+Requires-Dist: setuptools<82,>=69
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+Dynamic: license-file
+
+# RAG Game Requirements Chatbot
+
+Flask app using **Waitress** as the WSGI server, with a RAG pipeline built on **LangChain** and a **CrewAI** agent crew that answers questions about game requirements.
+
+## Project Structure
+
+```
+.
+├── app.py                 # Flask app + Waitress server
+├── rag/
+│   ├── __init__.py
+│   ├── ingest.py          # Load + embed documents into a vector store
+│   └── chain.py           # LangChain RAG retriever + QA chain
+├── crew/
+│   ├── __init__.py
+│   └── crew.py            # CrewAI agents + tasks (game requirements analyst)
+├── data/
+│   └── docs/              # Put your game requirement documents here (.txt/.md/.pdf)
+├── templates/
+│   └── index.html
+├── requirements.txt
+├── .env.example
+└── README.md
+```
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env  # then edit with your API keys
+```
+
+Required environment variables (see `.env.example`):
+
+- `OPENAI_API_KEY` — used by LangChain embeddings/LLM and CrewAI agents
+- (optional) `SERPER_API_KEY` — if you add web-search tooling to the crew
+
+## Run
+
+```bash
+python app.py
+```
+
+The app starts with **Waitress** on `http://0.0.0.0:8000`.
+
+## API
+
+- `GET /` — simple chat UI
+- `POST /ask` — JSON body `{"question": "Can I run Cyberpunk 2077 on 8GB RAM?"}` → `{"answer": ...}`
+- `GET /health` — health check
+
+## How it works
+
+1. `rag/ingest.py` loads documents from `data/docs`, splits them into chunks, and indexes them in a Chroma vector store.
+2. `rag/chain.py` builds a LangChain retrieval QA chain over that vector store.
+3. `crew/crew.py` defines a CrewAI crew (Requirements Analyst + Reviewer agents) that uses the RAG chain as a tool to produce grounded answers.
+4. `app.py` exposes the pipeline over HTTP and serves it via Waitress (production-ready WSGI).

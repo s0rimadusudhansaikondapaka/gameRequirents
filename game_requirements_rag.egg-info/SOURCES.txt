@@ -1,0 +1,15 @@
+LICENSE
+README.md
+app.py
+pyproject.toml
+crew/__init__.py
+crew/crew.py
+game_requirements_rag.egg-info/PKG-INFO
+game_requirements_rag.egg-info/SOURCES.txt
+game_requirements_rag.egg-info/dependency_links.txt
+game_requirements_rag.egg-info/entry_points.txt
+game_requirements_rag.egg-info/requires.txt
+game_requirements_rag.egg-info/top_level.txt
+rag/__init__.py
+rag/chain.py
+rag/ingest.py

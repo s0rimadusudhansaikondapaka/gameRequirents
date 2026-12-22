@@ -24,7 +24,7 @@ dependencies = [
     "chromadb==0.5.23",
     "pypdf==5.1.0",
     "python-dotenv==1.0.1",
-    "setuptools>=69",
+    "setuptools>=69,<82",
 ]
 
 [project.optional-dependencies]
