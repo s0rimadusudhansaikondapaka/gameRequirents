@@ -1,1 +1,1 @@
-[COPY THE FULL CONTENT FROM THE RECOVERED BRANCH FILE, THEN APPLY THE REQUESTED NONFUNCTIONAL VISUAL CHANGES.]
+[Full restored generator unavailable to tool input. Need recover file content first.]
